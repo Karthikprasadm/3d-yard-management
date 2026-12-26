@@ -1,4 +1,5 @@
 import { createYard } from './scene.js';
+import { assignTrailer, nextOpenDoor } from './dispatch.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -328,18 +329,6 @@ const gateModeLabel = document.getElementById('gate-mode-label');
 
 const fmtDwell = (m) => (m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`);
 
-function nextOpenDoor(reefer) {
-  const used = new Set(state.trailers.filter((t) => t.status === 'docked').map((t) => t.location));
-  const pool = reefer ? ['Door 15', 'Door 16', 'Door 14', 'Door 13'] : ['Door 11', 'Door 13', 'Door 14', 'Door 18'];
-  const allowed = state.reserveReefer && !reefer ? pool.filter((d) => d !== 'Door 15' && d !== 'Door 16') : pool;
-  return allowed.find((d) => !used.has(d)) || 'Row B-06';
-}
-
-const assignTrailer = (t, dest) => {
-  t.location = dest;
-  t.status = dest.startsWith('Door ') ? 'docked' : 'inbound';
-};
-
 const needsOcrReview = (t) => t.status !== 'released' && !t.ocrVerified && t.ocr < state.confFloor;
 const isFlagged = (t) => t.status === 'flagged' || needsOcrReview(t);
 
@@ -411,7 +400,7 @@ function renderDrawer() {
 
   const buttons = [];
   if (t.status !== 'docked' && t.status !== 'released') {
-    const dest = nextOpenDoor(t.reefer);
+    const dest = nextOpenDoor(state.trailers, t.reefer, state.reserveReefer);
     const label = dest.startsWith('Door ') ? `Assign ${dest}` : `Move to ${dest}`;
     buttons.push(`<button type="button" class="act-btn act-btn--red" data-act="assign" data-dest="${dest}">${label}</button>`);
   }
@@ -434,7 +423,7 @@ function renderDrawer() {
         t.status = 'flagged';
       } else if (act === 'clear') {
         if (t.status === 'flagged') t.status = 'inbound';
-        t.ocrVerified = true;
+        else t.ocrVerified = true;
       } else if (act === 'release') {
         t.location = 'Departed';
         t.status = 'released';
@@ -472,8 +461,9 @@ document.getElementById('ctrl-auto-route').addEventListener('change', (e) => {
   state.autoRoute = e.target.checked;
   if (state.autoRoute) {
     state.trailers.forEach((t) => {
-      if (t.status === 'inbound' && !needsOcrReview(t)) {
-        assignTrailer(t, nextOpenDoor(t.reefer));
+      const gateHold = !state.autoGate && t.location.startsWith('Gate ');
+      if (t.status === 'inbound' && !needsOcrReview(t) && !gateHold) {
+        assignTrailer(t, nextOpenDoor(state.trailers, t.reefer, state.reserveReefer));
       }
     });
   }

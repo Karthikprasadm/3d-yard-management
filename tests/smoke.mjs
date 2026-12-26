@@ -2,7 +2,25 @@
 // Starts `vite preview` automatically unless TEST_URL points to a running server.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import fs from 'node:fs';
 import { chromium } from 'playwright-core';
+import { assignTrailer, nextOpenDoor } from '../src/dispatch.js';
+
+// Unit check for full-yard parking-row fallback (Row B-06 stays inbound, not docked)
+{
+  const fullPool = [
+    { location: 'Door 11', status: 'docked' },
+    { location: 'Door 13', status: 'docked' },
+    { location: 'Door 14', status: 'docked' },
+    { location: 'Door 18', status: 'docked' },
+  ];
+  const dest = nextOpenDoor(fullPool, false, true);
+  assert.equal(dest, 'Row B-06');
+  const overflow = { location: 'Gate 2', status: 'flagged' };
+  assignTrailer(overflow, dest);
+  assert.equal(overflow.location, 'Row B-06');
+  assert.equal(overflow.status, 'inbound');
+}
 
 const PORT = 5198;
 const explicitUrl = process.env.TEST_URL;
@@ -28,6 +46,9 @@ async function waitForServer(target, timeoutMs = 15000) {
 
 let serverProc = null;
 if (!explicitUrl && !(await isReachable(url))) {
+  if (!fs.existsSync('dist/index.html')) {
+    throw new Error('Missing dist/index.html — run "npm run build" before "npm test".');
+  }
   const cmd = process.platform === 'win32' ? 'cmd.exe' : 'npx';
   const args =
     process.platform === 'win32'
@@ -67,10 +88,14 @@ try {
   await page.click('[data-filter="flagged"]');
   assert.match(await page.textContent('#drawer-title'), /10942/);
 
-  // 4. Clear flag / Verify OCR keeps original 92.6% score even when floor rises to 99%
+  // 4. Clear flag clears ONLY the seal flag; Verify OCR separately approves 92.6% without mutating score
   await page.click('[data-act="clear"]');
   await page.click('[data-filter="all"]');
   await page.click('[data-row="10942"]');
+  assert.equal((await page.textContent('[data-row="10942"] .col-ocr')).trim(), '92.6%');
+  assert.match(await page.textContent('#drawer-sub'), /below 95% floor/);
+  assert.match(await page.textContent('[data-act="clear"]'), /Verify OCR/);
+  await page.click('[data-act="clear"]');
   assert.match(await page.textContent('[data-row="10942"] .col-ocr'), /92\.6% ✓/);
   assert.match(await page.textContent('#drawer-sub'), /OCR verified/);
   await page.locator('#ctrl-conf-floor').fill('99');
@@ -93,7 +118,11 @@ try {
   assert.equal(await page.locator('#board-rows [data-row]').count(), 1);
   await page.click('#reset-demo');
 
-  // 7. Spotter auto-route moves verified 77304 to Door 16; leaves 33519 for review
+  // 7. Spotter auto-route respects Auto-gate LPR OFF, then routes 77304 when ON
+  await page.locator('label.ctrl-row:has(#ctrl-auto-gate)').click();
+  await page.locator('label.ctrl-row:has(#ctrl-auto-route)').click();
+  assert.match(await page.textContent('[data-row="77304"] .col-loc'), /Gate 1/);
+  await page.click('#reset-demo');
   await page.locator('label.ctrl-row:has(#ctrl-auto-route)').click();
   assert.match(await page.textContent('[data-row="77304"] .col-loc'), /Door 16/);
   assert.match(await page.textContent('[data-row="77304"] .status-pill'), /Docked/);
