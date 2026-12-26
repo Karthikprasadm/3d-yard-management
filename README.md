@@ -1,5 +1,7 @@
 # Hostler
 
+**Live site:** https://3d-yard-management.vercel.app/
+
 Interactive scroll-driven 3D truck yard operations website — from highway check-in through overhead gate OCR and yard routing to dock door 15 — paired with a live dispatch board and monthly time-saved calculator.
 
 ![Hostler 3D yard preview](public/img/og-hostler.jpg)
@@ -37,7 +39,7 @@ Open `http://localhost:5173/` (or `npm run dev -- --port 5199 --strictPort` to m
 
 ## Deployment (Vercel)
 
-Configured via [`vercel.json`](vercel.json) with immutable caching for `/assets/`, stale-while-revalidate caching for `/fonts/` and `/img/`, security headers, and no catch-all SPA rewrite so `/robots.txt` and missing paths return true HTTP statuses. After your Vercel domain is assigned, replace `/img/og-hostler.jpg` in [`index.html`](index.html) with the full `https://<your-domain>/img/og-hostler.jpg` URL for social crawlers.
+Configured via [`vercel.json`](vercel.json) with immutable caching for `/assets/`, stale-while-revalidate caching for `/fonts/` and `/img/`, security headers, and no catch-all SPA rewrite so `/robots.txt` and missing paths return true HTTP statuses. Social preview metadata (`og:url`, `og:image`, `twitter:image`, and canonical link) points to `https://3d-yard-management.vercel.app/`.
 
 ## Architecture
 
