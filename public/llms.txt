@@ -1,0 +1,11 @@
+# Hostler
+
+> Yard operations software for truck yards: overhead gate cameras, spotter routing, and live dock door status from gate to dock.
+
+## Key Pages & Sections
+- `/` — Interactive 3D yard journey from highway check-in to dock door 15
+- `/#dispatch` — Live interactive dispatch and gate rule board
+- `/#how` — Three-step gate, route, and dock confirmation flow
+- `/#stats` — Monthly hours-saved estimator
+- `/#specs` — Core capabilities (OCR, seal checks, spotter tickets, dwell alerts, shift handoff, TMS/WMS webhooks)
+- `/#faq` — Deployment, camera, integration, and pricing questions

@@ -1,0 +1,9 @@
+<!doctype html><style>@font-face{font-family:Archivo;src:url(/fonts/archivo-hostler.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}body{margin:0;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas>
+<script type="module">
+import { createYard } from '/src/scene.js';
+const font = '800 300px Archivo'; await document.fonts.load(font);
+const y = createYard(document.getElementById('c'), { font, still: true }); window.y = y;
+// shot(p) uses the page camera; shot(p,[x,y,z,tx,ty,tz,fov]) uses a free one
+window.shot = (p, cam) => { y.resize(innerWidth, innerHeight, 2); y.update(p); if (cam) { y.camera.position.set(...cam.slice(0,3)); y.camera.lookAt(...cam.slice(3,6)); y.camera.fov = cam[6]; y.camera.updateProjectionMatrix(); } y.render(); };
+shot(0); window.ready = true;
+</script>

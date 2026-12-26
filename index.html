@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hostler — Yard operations from gate to dock</title>
+  <meta name="description" content="Cameras, dispatch routing, and live dock status for truck yards — from gate check-in to door turnaround." />
+  <meta property="og:title" content="Hostler — Yard operations from gate to dock" />
+  <meta property="og:description" content="Interactive 3D truck yard journey from highway check-in to dock door 15, with a live dispatch board and monthly time-saved calculator." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="/img/og-hostler.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Hostler — Yard operations from gate to dock" />
+  <meta name="twitter:description" content="Interactive 3D truck yard operations from gate check-in to dock door 15." />
+  <meta name="twitter:image" content="/img/og-hostler.jpg" />
+  <link rel="preload" href="/fonts/archivo-hostler.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23c9231a'/%3E%3Cpath d='M8 7h5v7h6V7h5v18h-5v-7h-6v7H8z' fill='%23f7f7f4'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#dispatch">Skip to live dispatch board</a>
+
+  <header class="nav" id="site-nav">
+    <a class="nav__brand" href="#journey" aria-label="Hostler home">
+      <span class="nav__dot" aria-hidden="true"></span>
+      <span>Hostler</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="#journey">Journey</a>
+      <a href="#dispatch">Dispatch</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav__cta" href="#book">Book demo</a>
+    </nav>
+    <button class="nav__menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle navigation">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <div class="mobile-nav" id="mobile-nav" hidden>
+    <a href="#journey">Journey</a>
+    <a href="#dispatch">Dispatch</a>
+    <a href="#how">How it works</a>
+    <a href="#faq">FAQ</a>
+    <a class="btn btn--primary" href="#book">Book demo</a>
+  </div>
+
+  <main>
+    <!-- Scroll-driven 3D Yard Film -->
+    <section class="stage" id="journey" aria-label="Truck yard journey from highway to dock door 15">
+      <div class="stage__pin">
+        <canvas id="yard-canvas" aria-label="Interactive 3D view of Hostler trailer 48217 driving from Highway 41 through Gate 1 and backing into Door 15"></canvas>
+        <div class="stage__scrim" id="stage-scrim" aria-hidden="true"></div>
+
+        <!-- Projected 3D Anchor Tags -->
+        <div class="pins" id="pins" aria-hidden="true">
+          <div class="pin" data-pin="plate">
+            <span class="pin__dot"></span>
+            <span class="pin__card"><strong>4KD 229</strong><small>Plate verified · 99.4%</small></span>
+          </div>
+          <div class="pin" data-pin="number">
+            <span class="pin__dot"></span>
+            <span class="pin__card"><strong>Unit 48217</strong><small>53' dry van · Hostler</small></span>
+          </div>
+          <div class="pin" data-pin="seal">
+            <span class="pin__dot"></span>
+            <span class="pin__card"><strong>Seal #882941</strong><small>Intact at gate</small></span>
+          </div>
+          <div class="pin" data-pin="tyre">
+            <span class="pin__dot"></span>
+            <span class="pin__card"><strong>Tandem axle</strong><small>Clear · no debris</small></span>
+          </div>
+          <div class="pin" data-pin="door">
+            <span class="pin__dot pin__dot--red"></span>
+            <span class="pin__card pin__card--red"><strong>Door 15</strong><small>Assigned · Cold-chain</small></span>
+          </div>
+          <div class="pin" data-pin="truck">
+            <span class="pin__dot pin__dot--red"></span>
+            <span class="pin__card"><strong>Unit 48217</strong><small>Docked · 06:20</small></span>
+          </div>
+        </div>
+
+        <!-- Hero opening typography over sky band -->
+        <div class="hero-copy" id="hero-copy">
+          <h1>Every trailer,<br />from gate to dock.</h1>
+          <p class="hero-copy__lead">Camera reads, spotter routing, and live door status for yards that move fast.</p>
+          <div class="hero-copy__actions">
+            <a class="btn btn--primary" href="#book">Book a yard walkthrough</a>
+            <a class="btn btn--ghost" href="#dispatch">Try the dispatch board</a>
+          </div>
+        </div>
+
+        <!-- Chapter captions synced to 3D trip holds -->
+        <div class="caption" id="cap-gate" aria-live="polite">
+          <p class="caption__title">Gate check-in in under two seconds.</p>
+          <p class="caption__body">Overhead cameras verify plate 4KD 229, trailer 48217, and seal integrity before lifting lane 1.</p>
+        </div>
+        <div class="caption" id="cap-yard" aria-live="polite">
+          <p class="caption__title">Routed straight to Door 15.</p>
+          <p class="caption__body">No radio chase or clipboard hunt. Dispatch reserves the open door and sends the yard path live.</p>
+        </div>
+        <div class="caption" id="cap-dock" aria-live="polite">
+          <p class="caption__title">Confirmed on the dock bumpers.</p>
+          <p class="caption__body">Unit 48217 backs flush to Door 15 at 06:20. Unload clock and departure alerts start automatically.</p>
+        </div>
+
+        <!-- Bottom trip telemetry + chapter jump bar -->
+        <div class="hud">
+          <div class="hud__meta">
+            <span class="hud__clock" id="hud-clock">05:48</span>
+            <span class="hud__place" id="hud-place">Highway 41, eastbound</span>
+          </div>
+          <div class="hud__track" aria-hidden="true">
+            <span class="hud__fill" id="hud-fill"></span>
+          </div>
+          <div class="hud__chapters" role="group" aria-label="Jump to journey step">
+            <button type="button" data-jump="0" class="is-active">Road</button>
+            <button type="button" data-jump="0.35">Gate</button>
+            <button type="button" data-jump="0.62">Yard</button>
+            <button type="button" data-jump="0.99">Dock</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Intro Statement with real inline UI fragments -->
+    <section class="intro" aria-label="Product summary">
+      <p class="intro__text">
+        Cameras read every trailer at
+        <span class="chip" data-ui><span class="chip__dot"></span>Gate 1 · 05:52</span>
+        dispatch routes it past
+        <span class="chip chip--dark" data-ui>Lot B · 4 open</span>
+        and dock leads see the moment
+        <span class="chip chip--red" data-ui>Door 15 · Ready</span>
+        turns green for unloading.
+      </p>
+    </section>
+
+    <!-- Live Interactive Dispatch & Controls Panel -->
+    <section class="band band--dispatch" id="dispatch">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Try the yard board</h2>
+          <p>Toggle gate rules, slide the dwell threshold, or select any trailer below to assign a door or flag a seal issue.</p>
+        </div>
+
+        <div class="demo-panel" data-ui>
+          <div class="board">
+            <div class="board__top">
+              <div class="tabs" role="tablist" aria-label="Filter trailers">
+                <button type="button" role="tab" class="tab is-active" data-filter="all" aria-selected="true">All</button>
+                <button type="button" role="tab" class="tab" data-filter="inbound" aria-selected="false">Inbound</button>
+                <button type="button" role="tab" class="tab" data-filter="docked" aria-selected="false">Docked</button>
+                <button type="button" role="tab" class="tab" data-filter="flagged" aria-selected="false">Flagged</button>
+              </div>
+              <span class="board__live" id="board-summary">6 active · 1 flagged</span>
+            </div>
+
+            <div class="board__head" aria-hidden="true">
+              <span>Unit</span>
+              <span>Carrier / Seal</span>
+              <span>Location</span>
+              <span>OCR</span>
+              <span>Dwell</span>
+              <span>Status</span>
+            </div>
+            <div class="board__rows" id="board-rows" aria-label="Active yard trailers"></div>
+
+            <div class="drawer" id="board-drawer" aria-live="polite">
+              <div class="drawer__info">
+                <strong id="drawer-title">Select a trailer to manage</strong>
+                <span id="drawer-sub">Click any row above to move, assign a door, or update its seal check.</span>
+              </div>
+              <div class="drawer__actions" id="drawer-actions"></div>
+            </div>
+          </div>
+
+          <aside class="controls" aria-label="Yard rules and camera controls">
+            <div class="controls__title">Yard rules</div>
+
+            <label class="ctrl-row">
+              <span>Auto-gate LPR</span>
+              <input type="checkbox" id="ctrl-auto-gate" checked />
+              <span class="switch" aria-hidden="true"></span>
+            </label>
+
+            <label class="ctrl-row">
+              <span>Highlight dwell alerts</span>
+              <input type="checkbox" id="ctrl-dwell-alert" checked />
+              <span class="switch" aria-hidden="true"></span>
+            </label>
+
+            <label class="ctrl-row">
+              <span>Reserve cold-chain (15–16)</span>
+              <input type="checkbox" id="ctrl-reefer" checked />
+              <span class="switch" aria-hidden="true"></span>
+            </label>
+
+            <label class="ctrl-row">
+              <span>Spotter auto-route</span>
+              <input type="checkbox" id="ctrl-auto-route" />
+              <span class="switch" aria-hidden="true"></span>
+            </label>
+
+            <div class="ctrl-slider">
+              <div class="ctrl-slider__label">
+                <label for="ctrl-dwell-limit">Dwell alert threshold</label>
+                <output id="out-dwell-limit" for="ctrl-dwell-limit">120 min</output>
+              </div>
+              <input type="range" id="ctrl-dwell-limit" min="60" max="240" step="15" value="120" />
+            </div>
+
+            <div class="ctrl-slider">
+              <div class="ctrl-slider__label">
+                <label for="ctrl-conf-floor">OCR confidence floor</label>
+                <output id="out-conf-floor" for="ctrl-conf-floor">95%</output>
+              </div>
+              <input type="range" id="ctrl-conf-floor" min="85" max="99" step="1" value="95" />
+            </div>
+
+            <div class="controls__foot">
+              <span id="gate-mode-label">Gate 1: auto-lift on verified read</span>
+              <button type="button" class="text-btn" id="reset-demo">Reset board</button>
+            </div>
+          </aside>
+        </div>
+
+        <p class="demo-hint">Changes apply directly to the live board above. No backend required.</p>
+      </div>
+    </section>
+
+    <!-- Pinned How It Works Sequence -->
+    <section class="band band--how" id="how">
+      <div class="wrap how-grid">
+        <div class="how-steps">
+          <h2 class="how-heading">How a turn runs</h2>
+
+          <article class="how-step is-active" data-step="0" tabindex="0">
+            <h3>Read the trailer at the gate.</h3>
+            <p>Overhead cameras capture the license plate, unit stencil, and rear seal automatically. Drivers never leave the cab to sign a clipboard.</p>
+          </article>
+
+          <article class="how-step" data-step="1" tabindex="0">
+            <h3>Send the driver straight to a door.</h3>
+            <p>Dispatch matches cargo type and dwell priority to the next open dock, pushing the route to both the driver's screen and the spotter queue.</p>
+          </article>
+
+          <article class="how-step" data-step="2" tabindex="0">
+            <h3>Know the minute a dock clears.</h3>
+            <p>Arrival and departure timestamps sync back to your TMS with photo evidence, cutting dead dock minutes and detention disputes.</p>
+          </article>
+        </div>
+
+        <div class="how-stage">
+          <div class="how-surface">
+            <div class="state-card" id="state-card" data-ui data-state="0">
+              <div class="state-card__bar">
+                <span class="state-card__id">Unit 48217 · Hostler Freight</span>
+                <span class="badge" id="state-badge">Gate 1 · Verified</span>
+              </div>
+
+              <!-- State 0: Gate capture -->
+              <div class="state-pane state-pane--0">
+                <div class="kv-row"><span>License plate</span><strong>4KD 229 (OH)</strong></div>
+                <div class="kv-row"><span>Trailer number</span><strong>48217 · 53' dry van</strong></div>
+                <div class="kv-row"><span>Seal check</span><strong>#882941 · Intact</strong></div>
+                <div class="kv-row"><span>Axle &amp; tires</span><strong>Clear · no flat detected</strong></div>
+                <div class="kv-row"><span>OCR confidence</span><strong>99.4% · 1.6s read</strong></div>
+                <div class="state-foot state-foot--ok">Barrier lifted automatically at 05:52:14</div>
+              </div>
+
+              <!-- State 1: Dispatch routing -->
+              <div class="state-pane state-pane--1">
+                <div class="route-box">
+                  <div class="route-box__top"><span>Assigned destination</span><strong>Door 15</strong></div>
+                  <div class="route-box__path">
+                    <span class="r-node is-done">Gate 1</span>
+                    <span class="r-line"></span>
+                    <span class="r-node is-now">Main lane</span>
+                    <span class="r-line"></span>
+                    <span class="r-node">Door 15</span>
+                  </div>
+                </div>
+                <div class="kv-row"><span>Load type</span><strong>Cold-chain · 34°F</strong></div>
+                <div class="kv-row"><span>Spotter backup</span><strong>Yard truck YT-04 ready</strong></div>
+                <div class="kv-row"><span>ETA to door</span><strong>3 min 40 sec</strong></div>
+                <div class="state-foot">SMS lane guidance sent to driver cab</div>
+              </div>
+
+              <!-- State 2: Dock confirmation -->
+              <div class="state-pane state-pane--2">
+                <div class="dock-stamp">
+                  <strong>Door 15 locked &amp; docked</strong>
+                  <span>06:20:03 · Bumper contact confirmed</span>
+                </div>
+                <div class="kv-row"><span>Gate to dock time</span><strong>27 min 49 sec</strong></div>
+                <div class="kv-row"><span>Dock crew notified</span><strong>Bay group B · 06:20</strong></div>
+                <div class="kv-row"><span>TMS webhook</span><strong>200 OK · trailer.docked</strong></div>
+                <div class="state-foot state-foot--ok">Turnaround clock started · target 45 min</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive ROI / Time Saved Band -->
+    <section class="roi" id="stats" aria-label="Time saved calculator">
+      <div class="wrap roi__inner">
+        <div class="roi__top">
+          <h2>How many trailers cross your gate a day?</h2>
+          <div class="roi__controls" data-ui>
+            <div class="roi-field">
+              <div class="roi-field__head">
+                <label for="roi-volume">Daily trailers (in + out)</label>
+                <output id="roi-volume-out" for="roi-volume">120 / day</output>
+              </div>
+              <input type="range" id="roi-volume" min="20" max="400" step="10" value="120" />
+            </div>
+            <div class="roi-stepper">
+              <span>Dock doors</span>
+              <div class="stepper">
+                <button type="button" id="doors-dec" aria-label="Decrease dock doors">−</button>
+                <output id="roi-doors-out">24</output>
+                <button type="button" id="doors-inc" aria-label="Increase dock doors">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="roi__bottom">
+          <div class="roi__figure">
+            <span id="roi-hours">418</span>
+            <small>hrs / mo saved</small>
+          </div>
+          <p class="roi__note">
+            Based on 4.2 min saved per manual gate check-in and 2.8 min saved per yard search across 26 operating days, scaled by dock density.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Staggered Fragment Capabilities Grid -->
+    <section class="band band--caps" id="specs">
+      <div class="wrap">
+        <h2 class="caps-heading">Built for the yard</h2>
+
+        <div class="caps-grid">
+          <!-- Row 1: text top / fragment top / text top -->
+          <article class="cap-cell">
+            <div class="cap-cell__text">
+              <h3>Plate and unit OCR</h3>
+              <p>Reads dirty, angled, and snow-dusted stencils in rain, glare, or night yard lighting without slowing traffic.</p>
+            </div>
+            <div class="frag frag--bottom" data-ui>
+              <div class="mini-row"><span>4KD 229</span><span class="pill-ok">99.4%</span></div>
+              <div class="mini-row"><span>Unit 77304</span><span class="pill-ok">98.1%</span></div>
+              <div class="mini-row"><span>Unit 10942</span><span class="pill-warn">92.6%</span></div>
+            </div>
+          </article>
+
+          <article class="cap-cell cap-cell--flip">
+            <div class="frag frag--top" data-ui>
+              <div class="seal-diff">
+                <div class="seal-diff__row"><span>Inbound · 05:52</span><strong>#882941</strong></div>
+                <div class="seal-diff__row"><span>Outbound · 07:14</span><strong>#882941</strong></div>
+                <div class="seal-diff__status">Match confirmed · no tamper</div>
+              </div>
+            </div>
+            <div class="cap-cell__text">
+              <h3>Seal verification</h3>
+              <p>Stores inbound and outbound seal numbers side by side with timestamped images so claims never turn into guesswork.</p>
+            </div>
+          </article>
+
+          <article class="cap-cell">
+            <div class="cap-cell__text">
+              <h3>Spotter dispatch</h3>
+              <p>Replaces endless radio chatter with crisp move tickets ranked by door priority, reefer temp, and driver wait time.</p>
+            </div>
+            <div class="frag frag--bottom" data-ui>
+              <div class="ticket">
+                <strong>Move · 48217</strong>
+                <span>Lane A-14 → Door 15</span>
+                <small>YT-04 · 2 min ago</small>
+              </div>
+              <div class="ticket ticket--muted">
+                <strong>Move · 61028</strong>
+                <span>Door 12 → Row 3</span>
+                <small>Queued</small>
+              </div>
+            </div>
+          </article>
+
+          <!-- Row 2: fragment top / text top / fragment top -->
+          <article class="cap-cell cap-cell--flip">
+            <div class="frag frag--top" data-ui>
+              <div class="dwell-list">
+                <div class="dwell-item"><span>48217</span><div class="bar"><i style="width:28%"></i></div><small>42m</small></div>
+                <div class="dwell-item"><span>77304</span><div class="bar"><i style="width:58%"></i></div><small>1h 18m</small></div>
+                <div class="dwell-item is-late"><span>52890</span><div class="bar"><i style="width:82%"></i></div><small>2h 18m</small></div>
+                <div class="dwell-item is-late"><span>10942</span><div class="bar"><i style="width:94%"></i></div><small>2h 44m</small></div>
+              </div>
+            </div>
+            <div class="cap-cell__text">
+              <h3>Dwell alerts</h3>
+              <p>Flags trailers idling past detention limits before charges kick in, grouped by carrier and loading bay.</p>
+            </div>
+          </article>
+
+          <article class="cap-cell">
+            <div class="cap-cell__text">
+              <h3>Shift handoff</h3>
+              <p>Every gate override, red-tagged unit, and open move stays attached to the trailer across morning and night crews.</p>
+            </div>
+            <div class="frag frag--bottom" data-ui>
+              <div class="note-line"><span>05:52</span><p>Unit 48217 cleared Gate 1, routed to Door 15.</p></div>
+              <div class="note-line"><span>06:00</span><p>Door 14 sensor recalibrated by maintenance.</p></div>
+              <div class="note-line"><span>06:14</span><p>Unit 10942 held pending seal re-check.</p></div>
+            </div>
+          </article>
+
+          <article class="cap-cell cap-cell--flip">
+            <div class="frag frag--top frag--code" data-ui>
+              <pre>{
+  "event": "trailer.docked",
+  "unit": "48217",
+  "door": 15,
+  "plate": "4KD 229",
+  "seal": "882941",
+  "at": "2026-12-27T06:20:03Z"
+}</pre>
+            </div>
+            <div class="cap-cell__text">
+              <h3>TMS and WMS sync</h3>
+              <p>Clean webhooks push check-in, door lock, and departure events directly into your warehouse stack within a second.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section class="band band--faq" id="faq">
+      <div class="wrap faq-grid">
+        <div class="faq-side">
+          <h2>Questions</h2>
+        </div>
+
+        <div class="faq-list">
+          <details name="faq" open>
+            <summary>Does Hostler work with our existing gate cameras?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Yes. Most yards connect standard RTSP IP cameras directly to our edge box. We only recommend adding a low-angle seal camera if your lanes don't already cover rear doors.</p></div>
+          </details>
+
+          <details name="faq">
+            <summary>How long does a yard rollout take?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>A single-gate facility up to 40 dock doors typically goes live in five business days: camera alignment on day one, lane mapping on day two, and parallel shadow runs before cutover.</p></div>
+          </details>
+
+          <details name="faq">
+            <summary>What happens when a camera cannot read a muddy plate?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Any read below your confidence floor routes to the gate desk queue with a cropped still image. A clerk confirms or edits the digit in one tap and the barrier opens immediately.</p></div>
+          </details>
+
+          <details name="faq">
+            <summary>Do drivers need to install an app?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>No. Door assignments go over plain SMS or display on your gate board. Yard spotters use a lightweight browser view on existing cab tablets.</p></div>
+          </details>
+
+          <details name="faq">
+            <summary>Which TMS and WMS platforms integrate out of the box?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>We ship prebuilt connectors for Manhattan, Blue Yonder, NetSuite, and SAP, plus signed JSON webhooks for custom ERPs and carrier portals.</p></div>
+          </details>
+
+          <details name="faq">
+            <summary>How is Hostler priced?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Flat monthly fee per gate lane plus unlimited dock doors, spotter seats, and webhook events. No per-trailer scan surcharges.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing CTA Action Tile Row -->
+    <section class="cta-row" id="book" aria-label="Book a walkthrough">
+      <div class="cta-tile cta-tile--side cta-tile--dark" aria-hidden="true"></div>
+
+      <div class="cta-tile cta-tile--main">
+        <h2>See Hostler in your own yard.</h2>
+        <p>Send us your gate count and we will map a live camera and dispatch walkthrough around your lanes.</p>
+        <form class="cta-form" id="book-form" novalidate>
+          <label class="sr-only" for="book-email">Work email</label>
+          <input id="book-email" name="email" type="email" placeholder="dispatch@yourfleet.com" required autocomplete="email" />
+          <button type="submit">Book demo</button>
+        </form>
+        <p class="cta-msg" id="book-msg" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="cta-tile cta-tile--side cta-tile--steel" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Hostler — Gate to dock</span>
+    <nav class="footer__links" aria-label="Footer">
+      <a href="#journey">Journey</a>
+      <a href="#dispatch">Dispatch</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <span>2026 · Privacy</span>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
